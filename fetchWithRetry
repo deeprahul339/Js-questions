@@ -1,28 +1,24 @@
+async function  fetchWithRetry(url,retries=3){
+for(let attempt=1;attempt<=retries;attempt++){
+    try{
+      const respose=await fetch(url);
+      if(!respose.ok){
+        throw new Error(`http error${respose.status}`)
+      
+      }
 
-async function fetchWithRetry(url, retries = 3) {
-    for (let attempt = 1; attempt <= retries; attempt++) {
-        try {
-            const response = await fetch(url);
+      return await res.json()
 
-            // fetch doesn't reject for HTTP errors like 404 or 500
-            if (!response.ok) {
-                throw new Error(`HTTP Error: ${response.status}`);
-            }
-
-            return await response.json();
-
-        } catch (error) {
-            console.log(`Attempt ${attempt} failed:`, error.message);
-
-            // If no retries are left, throw the error
-            if (attempt === retries) {
-                throw error;
-            }
-        }
+    }catch(error){
+      console.log(`Attempt:${attempt} failed ${error.message}`)
+      if(attempt==retries){
+        throw error
+      }
+      const delay=1000*Math.pow(2,attempt-1);
+      await new Promise(resolve=>setTimeout(resolve,delay))
     }
 }
 
-// Usage
-fetchWithRetry("/api/users", 3)
-    .then(data => console.log(data))
-    .catch(error => console.log("Final failure:", error.message));
+}
+
+fetchWithRetry('/abc',3).then((data)=>console.log(data)).catch((error)=>console.log(error))
